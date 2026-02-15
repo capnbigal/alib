@@ -1,4 +1,4 @@
-using CMMYDB.Data;
+using Microsoft.OpenApi.Models;
 
 [assembly: HostingStartup(typeof(CMMYDB.ConfigureOpenApi))]
 
@@ -11,12 +11,31 @@ public class ConfigureOpenApi : IHostingStartup
             if (context.HostingEnvironment.IsDevelopment())
             {
                 services.AddEndpointsApiExplorer();
-                services.AddSwaggerGen();
+                services.AddSwaggerGen(c =>
+                {
+                    c.AddSecurityDefinition("basic", new OpenApiSecurityScheme
+                    {
+                        Type = SecuritySchemeType.Http,
+                        Scheme = "basic",
+                        Description = "HTTP Basic authentication"
+                    });
 
-                services.AddServiceStackSwagger();
-                services.AddBasicAuth<ApplicationUser>();
-                //services.AddJwtAuth();
-            
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                    {
+                        {
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                    Type = ReferenceType.SecurityScheme,
+                                    Id = "basic"
+                                }
+                            },
+                            Array.Empty<string>()
+                        }
+                    });
+                });
+
                 services.AddTransient<IStartupFilter,StartupFilter>();
             }
         });
